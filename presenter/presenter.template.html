@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life, Subject to Constraints — live presenter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1A1033; --pink: #FF5CA8; --yellow: #FFD23F; --purple: #6C4DFF; --lav: #F1ECFF; --mint: #C8F7E6; --paper: #FFFFFF;
+  --head: 'Bricolage Grotesque', 'DM Sans', 'Segoe UI', system-ui, sans-serif; --body: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; background: #0E0820; overflow: hidden; font-family: var(--body); color: var(--ink); }
+#fit { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: var(--lav); }
+.slide { position: absolute; inset: 0; display: none; padding: 56px 80px 90px; }
+.slide.on { display: block; }
+.dots { background-image: radial-gradient(rgba(26,16,51,.14) 2.4px, transparent 2.6px); background-size: 36px 36px; background-color: var(--lav); }
+.bg-purple { background: var(--purple); color: #fff; } .bg-yellow { background: var(--yellow); } .bg-pink { background: var(--pink); }
+h1, h2, h3 { font-family: var(--head); font-weight: 800; margin: 0; letter-spacing: -.02em; line-height: 1.02; }
+.card { color: var(--ink); background: #fff; border: 4px solid var(--ink); border-radius: 28px; box-shadow: 10px 10px 0 var(--ink); }
+.chip { display: inline-block; font-weight: 700; border: 3px solid var(--ink); border-radius: 999px; padding: 6px 22px; background: #fff; color: var(--ink); font-size: 26px; }
+.mono { font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace; }
+
+/* title */
+.s-title .stick { display: inline-block; font-family: var(--head); font-weight: 800; font-size: 150px; line-height: 1; padding: 6px 34px 14px; border: 5px solid var(--ink); border-radius: 26px; box-shadow: 10px 10px 0 var(--ink); color: var(--ink); }
+.s-title .l1 { background: var(--yellow); transform: rotate(-2deg); } .s-title .l2 { background: #fff; transform: rotate(1.2deg); margin-left: 70px; } .s-title .l3 { background: var(--pink); transform: rotate(-1deg); margin-left: 20px; }
+.s-title .sub { font-family: var(--head); font-weight: 700; font-size: 62px; margin-top: 70px; max-width: 1000px; line-height: 1.12; }
+.s-title .who { position: absolute; left: 80px; bottom: 110px; font-size: 30px; font-weight: 500; opacity: .92; }
+.s-title .eq { position: absolute; right: 90px; top: 190px; width: 560px; padding: 38px 44px; transform: rotate(2.5deg); }
+.s-title .eq .f { font-size: 54px; white-space: nowrap; line-height: 1.25; font-weight: 700; } .s-title .eq .f small { font-size: 28px; color: #6B5F8A; font-family: var(--body); margin-left: 12px; font-weight: 500; }
+.s-title .eq .key { margin-top: 20px; display: grid; gap: 8px; font-size: 28px; } .s-title .eq .key b { color: var(--purple); font-family: var(--head); }
+
+/* 2 */
+.s-opt { padding-top: 40px; } .s-opt h1 { font-size: 88px; margin-bottom: 24px; }
+.map { display: grid; grid-template-columns: 1fr 130px 1fr; row-gap: 16px; align-items: stretch; }
+.map .hd { font-family: var(--head); font-weight: 800; font-size: 34px; text-align: center; } .map .hd span { display: inline-block; padding: 6px 30px; border: 4px solid var(--ink); border-radius: 999px; } .map .hd.m span { background: var(--purple); color: #fff; } .map .hd.p span { background: var(--pink); }
+.map .c { display: flex; align-items: center; gap: 24px; padding: 10px 32px; min-height: 104px; } .map .c b { font-family: var(--head); font-size: 48px; line-height: 1.05; } .map .c .ic { font-size: 54px; } .map .c .m2 { margin-left: auto; font-size: 34px; color: var(--purple); font-weight: 700; }
+.map .ar { display: grid; place-items: center; font-size: 76px; font-weight: 800; color: var(--pink); -webkit-text-stroke: 3px var(--ink); }
+.map .c.right { background: #FFF3BD; }
+.ban { margin-top: 26px; background: var(--yellow); border: 4px solid var(--ink); border-radius: 28px; box-shadow: 10px 10px 0 var(--ink); padding: 14px 30px; font-family: var(--head); font-weight: 800; font-size: 50px; line-height: 1.1; text-align: center; }
+
+/* 3 */
+.s-rat h1 { font-size: 100px; } .s-rat .row { display: grid; grid-template-columns: 1fr 140px 560px; gap: 20px; align-items: center; margin-top: 70px; }
+.s-rat .cloud { display: flex; flex-wrap: wrap; gap: 20px 22px; justify-content: center; } .s-rat .cloud .chip { font-size: 40px; padding: 12px 30px; box-shadow: 6px 6px 0 var(--ink); } .s-rat .cap { font-size: 30px; font-weight: 700; margin-top: 26px; text-align: center; }
+.s-rat .arrow { font-size: 120px; font-weight: 800; text-align: center; color: var(--purple); -webkit-text-stroke: 3px var(--ink); }
+.s-rat .board { background: var(--purple); color: #fff; padding: 34px 40px; text-align: center; } .s-rat .board .lab { font-size: 34px; font-weight: 700; } .s-rat .board .big { font-family: var(--head); font-weight: 800; font-size: 170px; line-height: 1; margin: 6px 0; } .s-rat .board .rk { font-family: var(--head); font-weight: 800; font-size: 54px; color: var(--yellow); } .s-rat .board .rk small { color: #fff; font-family: var(--body); font-size: 28px; font-weight: 500; }
+.s-rat .qs { display: flex; gap: 22px; margin: 70px 0 0; flex-wrap: wrap; } .s-rat .q { background: #fff; border: 4px solid var(--ink); border-radius: 28px 28px 28px 6px; padding: 12px 28px; font-size: 34px; font-weight: 700; }
+.s-rat .ban { margin-top: 56px; font-size: 66px; background: var(--pink); }
+
+/* 4 */
+.s-world h1 { font-size: 100px; margin-bottom: 30px; }
+.w-grid { display: grid; grid-template-columns: 1fr 560px 1fr; gap: 40px; align-items: center; }
+.w-grid .pr { display: grid; gap: 22px; } .w-grid .pr div { display: flex; align-items: center; gap: 22px; padding: 30px 28px; font-family: var(--head); font-weight: 800; font-size: 44px; line-height: 1.08; } .w-grid .pr i { flex: none; font-style: normal; width: 64px; height: 64px; display: grid; place-items: center; background: var(--yellow); border: 4px solid var(--ink); border-radius: 50%; font-size: 36px; }
+.w-grid .score { background: var(--pink); text-align: center; padding: 36px 30px; } .w-grid .score .lab { font-size: 38px; font-weight: 700; } .w-grid .score .big { font-family: var(--head); font-weight: 800; font-size: 190px; line-height: 1; } .w-grid .score .rk { font-family: var(--head); font-weight: 800; font-size: 60px; } .w-grid .score .tier { margin-top: 14px; }
+.w-grid .inst { display: grid; gap: 22px; } .w-grid .inst div { display: flex; align-items: center; gap: 22px; padding: 30px 28px; font-family: var(--head); font-weight: 800; font-size: 46px; } .w-grid .inst em { font-style: normal; font-size: 26px; font-family: var(--body); font-weight: 500; color: #5A4E7A; display: block; line-height: 1.2; } .w-grid .inst .ic { font-size: 54px; }
+.w-note { margin-top: 60px; background: var(--mint); border: 4px solid var(--ink); border-radius: 28px; padding: 16px 36px; font-size: 38px; font-weight: 700; text-align: center; box-shadow: 10px 10px 0 var(--ink); } .w-note span { color: var(--purple); }
+
+/* demo slides: left rail + live app */
+.demo { padding: 40px 40px 90px; }
+.rail { position: absolute; left: 40px; top: 40px; width: 500px; bottom: 84px; display: flex; flex-direction: column; gap: 20px; }
+.rail .kick { align-self: flex-start; background: var(--purple); color: #fff; border: 4px solid var(--ink); border-radius: 999px; padding: 4px 22px; font-weight: 700; font-size: 24px; }
+.rail h2 { font-size: 66px; } .rail ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; } .rail li { font-size: 30px; font-weight: 500; line-height: 1.2; padding-left: 38px; position: relative; } .rail li::before { content: ''; position: absolute; left: 0; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--pink); border: 3px solid var(--ink); }
+.rail .qq { background: var(--yellow); border: 4px solid var(--ink); border-radius: 26px; box-shadow: 8px 8px 0 var(--ink); padding: 18px 26px; font-family: var(--head); font-weight: 800; font-size: 34px; line-height: 1.12; margin-top: auto; }
+.rail .cue { font-size: 21px; font-weight: 700; background: #fff; border: 3px dashed var(--purple); border-radius: 18px; padding: 12px 18px; color: var(--purple); line-height: 1.25; }
+body.full .rail { display: none; }
+
+#appwrap { position: absolute; display: none; overflow: hidden; border: 4px solid var(--ink); border-radius: 22px; box-shadow: 10px 10px 0 var(--ink); background: #fff; }
+#stage[data-demo="1"] #appwrap { display: block; }
+#app { border: 0; transform-origin: 0 0; position: absolute; left: 0; top: 0; background: #fff; }
+
+/* critique */
+.s-crit { padding: 56px 80px 90px; } .s-crit h1 { font-size: 96px; margin-bottom: 34px; color: #fff; }
+.crit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; } .crit .card { padding: 34px 36px 38px; min-height: 470px; } .crit .n { font-size: 84px; } .crit h3 { font-size: 56px; margin: 12px 0 16px; } .crit p { margin: 0; font-size: 36px; line-height: 1.25; font-weight: 500; }
+.crit .a { background: #E4DAFF; } .crit .b { background: #FFD9EA; } .crit .c { background: #FFF0A8; }
+.dr { margin-top: 36px; background: #fff; border: 4px solid var(--ink); border-radius: 28px; padding: 20px 36px; display: flex; gap: 30px; align-items: center; box-shadow: 10px 10px 0 var(--ink); font-size: 34px; color: var(--ink); } .dr b { font-family: var(--head); font-size: 40px; } .dr span { color: var(--purple); font-weight: 700; }
+.final { position: absolute; inset: 0; display: none; background: var(--yellow); padding: 120px 130px; align-content: center; }
+#stage[data-step="1"] .s-crit.on .final { display: grid; }
+.final h1 { font-size: 138px; line-height: 1.04; color: var(--ink); } .final .ty { color: var(--ink); margin-top: 56px; font-size: 40px; font-weight: 700; } .final .mk { display: inline-block; background: var(--pink); border: 5px solid var(--ink); border-radius: 24px; padding: 0 22px 8px; box-shadow: 8px 8px 0 var(--ink); transform: rotate(-1.2deg); }
+
+/* control bar */
+#bar { white-space: nowrap; position: absolute; left: 0; right: 0; bottom: 0; height: 66px; display: flex; align-items: center; gap: 14px; padding: 0 24px; background: rgba(26,16,51,.94); color: #fff; font-size: 20px; z-index: 30; }
+#bar button { flex: none; font: inherit; font-size: 20px; font-weight: 700; color: #fff; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.35); border-radius: 12px; padding: 6px 16px; cursor: pointer; } #bar button:hover { background: rgba(255,255,255,.24); } #bar button.on { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
+#bar .cnt { min-width: 92px; text-align: center; font-weight: 700; } #bar .sp { flex: 1; } #bar select { font: inherit; font-size: 20px; border-radius: 10px; padding: 6px 10px; border: 2px solid rgba(255,255,255,.35); background: #2A1F4D; color: #fff; }
+#dots { display: flex; gap: 10px; } #dots i { width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.3); cursor: pointer; } #dots i.on { background: var(--yellow); transform: scale(1.35); } #dots i.dm { border-radius: 4px; } 
+#timer { font-variant-numeric: tabular-nums; font-weight: 700; padding: 6px 14px; border-radius: 10px; background: rgba(255,255,255,.12); cursor: pointer; } #timer.warn { background: #F4A100; color: var(--ink); } #timer.over { background: #E5484D; }
+body.bar-off #bar { transform: translateY(100%); }
+#sync { position: absolute; right: 40px; top: 12px; z-index: 31; background: var(--ink); color: #fff; border-radius: 999px; padding: 6px 20px; font-size: 22px; font-weight: 700; display: none; } #sync.on { display: block; }
+
+/* notes drawer */
+#notes { position: absolute; left: 0; right: 0; bottom: 66px; max-height: 52%; overflow: auto; background: #fff; border-top: 6px solid var(--ink); padding: 26px 56px 30px; z-index: 25; display: none; font-size: 30px; line-height: 1.38; }
+#notes.on { display: block; } #notes .tm { display: inline-block; background: var(--purple); color: #fff; font-weight: 700; border-radius: 999px; padding: 4px 18px; font-size: 24px; margin-bottom: 12px; } #notes .do { margin-top: 14px; background: #F1ECFF; border-left: 8px solid var(--pink); padding: 10px 20px; font-size: 27px; } #notes b { color: var(--purple); }
+#help { position: absolute; inset: 0; background: rgba(26,16,51,.88); z-index: 40; display: none; place-items: center; color: #fff; font-size: 34px; } #help.on { display: grid; } #help div { background: var(--ink); border: 4px solid var(--yellow); border-radius: 28px; padding: 40px 60px; line-height: 1.7; } #help kbd { background: var(--yellow); color: var(--ink); font-weight: 700; padding: 2px 14px; border-radius: 8px; font-family: var(--body); }
+</style></head>
+<body>
+<div id="fit"><div id="stage" data-demo="0" data-step="0">
+  <div id="slides"></div>
+  <div id="appwrap"><iframe id="app" title="LifeOpt, live" allow="clipboard-write"></iframe></div>
+  <div id="notes"></div>
+  <div id="sync">Syncing the app…</div>
+  <div id="bar">
+    <button id="b-prev" title="Previous (←)">◀</button><span class="cnt" id="cnt">1 / 10</span><button id="b-next" title="Next (→)">▶</button>
+    <div id="dots"></div><span class="sp"></span>
+    <select id="b-prof" title="Demo background for LifeOpt"><option value="middle">Demo: middle income</option><option value="low">Demo: lower income</option><option value="high">Demo: higher income</option><option value="random">Demo: random</option></select>
+    <button id="b-restart" title="Restart the app (R)">↺ Restart app</button>
+    <button id="b-full" title="Full-screen app (F)">⛶ Full app</button>
+    <button id="b-notes" title="Speaker notes (N)">Notes</button>
+    <button id="b-pres" title="Presenter window (P)">Presenter</button>
+    <span id="timer" title="Click to start or pause. Target: 7:00">0:00 / 7:00</span>
+    <button id="b-help" title="Keys (?)">?</button>
+  </div>
+  <div id="help"><div><b>Keys</b><br><kbd>→</kbd> <kbd>Space</kbd> <kbd>PgDn</kbd> next &nbsp; <kbd>←</kbd> <kbd>PgUp</kbd> back<br><kbd>N</kbd> speaker notes &nbsp; <kbd>F</kbd> full-screen app<br><kbd>R</kbd> restart the app &nbsp; <kbd>P</kbd> presenter window<br><kbd>H</kbd> hide the bar &nbsp; <kbd>T</kbd> start or pause the timer<br>Demo slides keep the app in step: jump ahead and LifeOpt plays itself forward.<br><small>Press any key to close.</small></div></div>
+</div></div>
+
+<script>
+const APP_B64 = "__APP_B64__";
+const STAGE_W = 1920, STAGE_H = 1080;
+const STAGES = ['young', 'standing', 'optimise', 'change', 'society'];
+/* seconds at which each slide should end, for a 7:00 talk */
+const ENDS = [15, 55, 90, 130, 180, 215, 270, 300, 350, 420];
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+
+const SLIDES = [
+{ id: 'title', cls: 's-title bg-purple', html: `
+  <div class="stick l1">Life,</div><br><div class="stick l2">Subject to</div><br><div class="stick l3">Constraints</div>
+  <div class="sub">What if life became an optimisation problem?</div>
+  <div class="who">HASS worldbuilding project · Eden</div>
+  <div class="card eq mono"><div class="f">max <b>f</b>(x)<br>s.t. <b>g</b>(x) ≤ b</div>
+    <div class="key"><div><b>f</b> what you want</div><div><b>x</b> your everyday choices</div><div><b>b</b> your circumstances</div></div></div>`,
+  notes: { say: `Hi everyone. My project is called <b>Life, Subject to Constraints</b>, and it starts from one question: <b>what if life became an optimisation problem?</b>`, doo: 'Nothing to click yet. Start the timer by pressing <b>→</b> or <b>T</b>.' } },
+
+{ id: 'optim', cls: 's-opt dots', html: `
+  <h1>Life as an optimisation problem</h1>
+  <div class="map">
+    <div class="hd m"><span>In optimisation</span></div><div></div><div class="hd p"><span>In your life</span></div>
+    <div class="card c"><b>Objective function</b><span class="m2 mono">max f(x)</span></div><div class="ar">⇢</div><div class="card c right"><span class="ic">🎯</span><b>What we want in life</b></div>
+    <div class="card c"><b>Decision variables</b><span class="m2 mono">x</span></div><div class="ar">⇢</div><div class="card c right"><span class="ic">🕹️</span><b>Our everyday choices</b></div>
+    <div class="card c"><b>Constraints</b><span class="m2 mono">g(x) ≤ b</span></div><div class="ar">⇢</div><div class="card c right"><span class="ic">🚧</span><b>Our circumstances</b></div>
+    <div class="card c"><b>Optimal solution</b><span class="m2 mono">x*</span></div><div class="ar">⇢</div><div class="card c right"><span class="ic">🧭</span><b>Our recommended future</b></div>
+  </div>
+  <div class="ban">What if the consequences of our decisions could be calculated?</div>`,
+  notes: { say: `This comes from my engineering major. In optimisation you pick an <b>objective function</b>, list the <b>constraints</b>, and solve for the best possible answer. Life works a bit like that: what we want is the objective, our everyday choices are the decision variables, and our circumstances are the constraints. But in real life we make choices, from what to eat to which school, career or partner, without knowing the long-term consequences. So I asked: <b>what if those consequences could actually be calculated?</b>`, doo: 'Point down the two columns once: left maths, right life.' } },
+
+{ id: 'rat', cls: 's-rat dots', html: `
+  <h1>We already live in a rat race</h1>
+  <div class="row">
+    <div><div class="cloud">
+      <span class="chip" style="transform:rotate(-4deg);background:#FFD9EA">PSLE 22</span><span class="chip" style="transform:rotate(3deg);background:#FFF0A8">GPA 4.3</span><span class="chip" style="transform:rotate(-2deg);background:#E4DAFF">Degree</span>
+      <span class="chip" style="transform:rotate(4deg);background:#C8F7E6">$6,200 / mo</span><span class="chip" style="transform:rotate(-3deg);background:#FFF0A8">Promotion</span><span class="chip" style="transform:rotate(2deg);background:#FFD9EA">$480k assets</span></div>
+      <div class="cap">Today: a dozen measures, no single answer</div></div>
+    <div class="arrow">→</div>
+    <div class="card board"><div class="lab">Singapore, 2050</div><div class="big">2,935</div><div class="rk">Top 41% <small>of your age group</small></div></div>
+  </div>
+  <div class="qs"><span class="q">Am I falling behind?</span><span class="q">Am I successful enough for my age?</span><span class="q">What should I do next?</span></div>
+  <div class="ban">What if the rat race had an actual scoreboard?</div>`,
+  notes: { say: `We already live in a rat race, especially in Singapore. PSLE, grades, degrees, salaries, promotions, assets: we measure success all the time, and we use those numbers to compare ourselves. <b>Am I falling behind? Am I successful enough for my age?</b> Right now no single number answers that. My speculative world adds one. <b>What if the rat race had an actual scoreboard?</b>`, doo: 'Let the question land for a second before moving on.' } },
+
+{ id: 'world', cls: 's-world dots', html: `
+  <h1>Singapore, 2050: the Life Score</h1>
+  <div class="w-grid">
+    <div class="pr"><div class="card"><i>1</i>Decisions can be quantified</div><div class="card"><i>2</i>People can be ranked</div><div class="card"><i>3</i>Futures can be optimised</div></div>
+    <div class="card score"><div class="lab">Your Life Score</div><div class="big">2,935</div><div class="rk">Top 41%</div><div class="tier"><span class="chip">Tier 3 · Standard</span></div></div>
+    <div class="inst"><div class="card"><span class="ic">🏫</span><span>Schools<em>who gets in</em></span></div><div class="card"><span class="ic">💼</span><span>Employers<em>who gets shortlisted</em></span></div><div class="card"><span class="ic">🏛️</span><span>Government<em>what gets encouraged</em></span></div></div>
+  </div>
+  <div class="w-note">Not dystopian: clearer direction, less uncertainty. <span>The tension is dependence.</span></div>`,
+  notes: { say: `The world is <b>Singapore, 2050</b>. AI and predictive modelling can estimate the long-term consequences of decisions, so society introduces the <b>Life Score</b>. Every citizen collects points from recorded decisions and achievements, and is ranked against their age group. Three principles: decisions can be quantified, people can be ranked, futures can be optimised. And it isn't just a personal indicator: <b>schools, employers and the government all use it</b> to hand out opportunities. I don't want this to read as a dystopia. It really does give direction and reduce uncertainty. The tension comes when we depend on it.`, doo: 'Next slide: the live app. LifeOpt will appear beside your talking points.' } },
+
+{ id: 'd1', demo: 0, cls: 'demo dots', kick: 'Demo 1 · Growing up', h: 'Society defines success',
+  pts: ['Your background is assigned, not chosen.', 'Even lunch has a score. Grandma doesn’t.'],
+  q: 'When children are told which decisions are worth more, what values do they grow?', cue: 'Click: chicken rice → LifeOpt’s plan → compare the dinner cards (and their sizes) → O-Level results.',
+  notes: { say: `<b>LifeOpt</b> is the friendly app citizens use in this world. It's an artefact, so let's just step into it. You start as an eleven-year-old, and family income and access to tuition are already assigned: we don't choose where we're born. <b>Decision one: lunch, two weeks before PSLE.</b> LifeOpt recommends chicken rice next to the library, because it buys 47 more minutes of revision. Pizza with friends at the mall is drawn smaller, and it costs points. Nothing is too small to optimise, not even what an eleven-year-old eats. <b>Then PSLE.</b> My score comes out, and LifeOpt recommends the secondary school and the CCA that earn the most Life Score from here. Robotics beats football with my friends. The next three years are filled in for me. <b>Decision two: dinner at Grandma's, three weeks before O-Levels.</b> The desk earns more points. Grandma helps relationships and happiness, but the score doesn't count them. <b>Then O-Levels.</b> My result goes on record, but my ranking stays locked until eighteen, the age I choose a university.`, doo: 'Lunch: point at <b>Revision today −1 h 50 min</b> on the pizza card, choose chicken rice. PSLE: read the score, point at Robotics vs Football, choose LifeOpt’s plan. Dinner: point at <b>Relationships</b> and how small Grandma’s card is, then choose. O-Levels: point at the lock, <b>Your ranking is shown at 18</b>. Press <b>Next</b>.' } },
+
+{ id: 'd2', demo: 1, cls: 'demo dots', kick: 'Demo 2 · Your place', h: 'A future calculated for you',
+  pts: ['School, subjects, pathway: chosen by the score.', 'Same ability, different money, different outcome.'],
+  q: 'Is a system fair just because everyone is measured the same way?', cue: 'Point at: Life Score and percentile, the rat race, the locked opportunities. Then “Plan my future”.',
+  notes: { say: `From PSLE on, LifeOpt picked the <b>secondary school, CCA, subject combination and post-secondary pathway</b> that maximise my predicted Life Score, and it simulates the years to eighteen. I barely planned any of it. At eighteen, just as I choose a university, the ranking is finally shown: my Life Score, my percentile, and <b>my rank</b>, one rat among a thousand in a race. The rats in front haven't finished either, because the finish line keeps moving. Then what that standing unlocks. It's convenient, but much of my path is already shaped by society's definition of success before I've developed my own ambitions. And it raises <b>meritocracy</b>: two children with similar ability but different money end up with different scores, and those scores then decide access to opportunities.`, doo: 'Point at your rat and the <b>FINISH?</b> sign, then the locked boxes (“Top 20% of your age group”). Then press <b>Plan my future</b>.' } },
+
+{ id: 'd3', demo: 2, cls: 'demo dots', kick: 'Demo 3 · Optimise', h: 'A goal for every age',
+  pts: ['At 25, LifeOpt sets the goals for every year to 35.', 'You climb, but the finish line climbs too.'],
+  q: 'If an app sets every goal, whose life is it?', cue: 'Point at: the ladder 25 → 35, the rank column, the top-10% line on the right, then the hours.',
+  notes: { say: `Fast-forward to twenty-five. I have an engineering degree, the same degree as everyone else here. What differs is the money I graduate with, a study loan or family savings, and the Life Score counts both. And <b>employers shortlist by Life Score</b>, so my score picks my first job: the top ten percent get a graduate programme at $5,600 a month, the bottom get an assistant engineer job at $3,700. The better job also promotes sooner. <b>The rich get richer.</b> And LifeOpt <b>doesn't ask me what I want</b>. It sets a goal for every age to thirty-five: clear the loan, pass the engineering exams, get promoted, save the home deposit, finish a master's, with the hours and savings for each year, and my rank in my age group beside it. If I hit every goal, I climb. But look at the right: <b>the score I need for the top ten percent climbs too</b>. The finish line keeps moving. And the cost is here: about nine hours of work a day and around two hours for family and leisure. So: <b>if an app sets every goal, whose life is it?</b>`, doo: 'Point at <b>Employers shortlist by Life Score</b> on the left (your tier is outlined). Run your finger down the ages <b>25 → 35</b> and the rank column. Point at the <b>Top 10%</b> line on the right, then at <b>family and leisure a day</b>. Then press <b>Life happens</b>.' } },
+
+{ id: 'd4', demo: 3, cls: 'demo dots', kick: 'Demo 4 · Life happens', h: 'Life happens',
+  pts: ['An illness becomes hours and dollars.', 'The plan is recalculated. The past stays recorded.'],
+  q: 'Should every meaningful experience be understood by its measurable consequences?', cue: 'Click: Share the care → read the four changes in the table.',
+  notes: { say: `Then <b>life happens</b>: my mother falls ill and needs about three hours of care a day. LifeOpt turns that into new constraints, time and money, and recalculates the rest of my life while the past stays recorded. Three options: care for her myself, hire carers, or share. The table shows when I could afford a home, wealth, free time and Life Score. It's genuinely useful. But look at what it does: <b>an illness becomes a change in available hours and dollars</b>. It can calculate the consequences, but it can't tell me which choice is the right one emotionally.`, doo: 'Choose an option. Read “Home deposit / Wealth / Free time / Life Score”. Then press <b>The optimised society</b>.' } },
+
+{ id: 'd5', demo: 4, cls: 'demo dots', kick: 'Demo 5 · Society', h: 'The optimised society',
+  pts: ['Education: same results, different money.', 'Employment: qualified, but the score is too low.', 'Government: change the points, change the people.'],
+  q: 'Whoever decides what gets points decides what people pursue.', cue: 'Click: Art & design (left) → Healthcare chip (right).',
+  notes: { say: `Finally LifeOpt spreads into institutions. <b>Education:</b> Aiden and Nur have the same results and ambition but different family money, so the advisor recommends different pathways. That's mathematically reasonable, but it reinforces inequality. <b>Employment:</b> I'm qualified for this job, but my Life Score is below the employer's preferred level, so I'm not progressed. <b>Government:</b> it adds bonus points for healthcare, education and infrastructure. By changing what earns points, it changes what people choose to pursue. <b>Whoever determines what receives points has the power to influence what people pursue.</b>`, doo: 'Switch the education dropdown to <b>Art &amp; design</b> (Aiden recommended, Nur not). Click <b>Healthcare</b> on the right and watch the score and percentile change. Then press <b>Finish</b> if you want the closing screen, or just move on.' } },
+
+{ id: 'crit', cls: 's-crit bg-purple', steps: 2, html: `
+  <h1>What LifeOpt exaggerates</h1>
+  <div class="crit">
+    <div class="card a"><div class="n">📏</div><h3>Quantification shapes our values</h3><p>We chase what can be measured and rewarded.</p></div>
+    <div class="card b"><div class="n">⚖️</div><h3>Optimisation can reinforce inequality</h3><p>The same ruler, unequal starting points.</p></div>
+    <div class="card c"><div class="n">🧭</div><h3>Certainty can limit freedom</h3><p>Less exploring. Fewer discoveries of what we value.</p></div>
+  </div>
+  <div class="dr"><b>Dunne &amp; Raby, <i>Speculative Everything</i></b><span>Preferable for whom? Who sets the criteria?</span></div>
+  <div class="final"><h1>If we could calculate the best way to live, who gets to decide what <span class="mk">“best”</span> means?</h1><div class="ty">Thank you</div></div>`,
+  notes: { say: `To bring it together: LifeOpt isn't a prediction, and I'm not saying optimisation is harmful. It <b>exaggerates tendencies we already have</b>. Three concerns. One, <b>quantification shapes our values</b>: we chase what's measured. Two, <b>optimisation can reinforce inequality</b>: everyone gets the same ruler, but not the same starting point. Three, <b>certainty can limit freedom</b>: if a system always tells us the best path, we explore less and discover less about what we value. This connects to Dunne and Raby's idea of <b>preferable futures</b>: preferable for whom, and who decides the criteria?<br><br><b>[press → for the final slide]</b> Perhaps the hardest part of optimising our lives isn't finding the optimal solution. It's deciding what we should be optimising for. So: <b>if we could calculate the best way to live, who gets to decide what “best” means?</b> Thank you.`, doo: 'First press shows the three concerns. <b>→</b> once more switches to the final question. Stop talking and let it sit.' } }
+];
+SLIDES.forEach((s, i) => { s.i = i; s.t1 = ENDS[i]; s.t0 = i ? ENDS[i - 1] : 0; if (!s.steps) s.steps = 1; });
+
+/* ---------- build ---------- */
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const slidesEl = $('#slides'), stage = $('#stage');
+SLIDES.forEach(s => {
+  const el = document.createElement('section'); el.className = 'slide ' + s.cls;
+  el.innerHTML = s.demo != null ? `<div class="rail"><span class="kick">${s.kick}</span><h2>${s.h}</h2><ul>${s.pts.map(p => `<li>${p}</li>`).join('')}</ul><div class="qq">${s.q}</div><div class="cue">👉 ${s.cue}</div></div>` : s.html;
+  slidesEl.appendChild(el); s.el = el;
+});
+const dotsEl = $('#dots'); SLIDES.forEach((s, i) => { const d = document.createElement('i'); if (s.demo != null) d.className = 'dm'; d.title = (i + 1) + '. ' + (s.h || s.id); d.onclick = () => show(i); dotsEl.appendChild(d); });
+
+/* ---------- scaling ---------- */
+function fit() { const k = Math.min(innerWidth / STAGE_W, innerHeight / STAGE_H); $('#fit').style.transform = `translate(-50%, -50%) scale(${k})`; }
+addEventListener('resize', fit); fit();
+
+/* ---------- the live app ---------- */
+const frame = $('#app'), wrap = $('#appwrap'); let appReady = null;
+function loadApp() {
+  const bin = atob(APP_B64), bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  frame.srcdoc = new TextDecoder().decode(bytes);
+  appReady = new Promise(res => frame.addEventListener('load', () => {
+    const D = frame.contentDocument;
+    D.addEventListener('keydown', e => { if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable) return; onKey(e, true); });
+    res();
+  }, { once: true }));
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const W = () => frame.contentWindow, D = () => frame.contentDocument;
+const stageIx = () => STAGES.indexOf(W().eval('App.page'));
+function clickIn(sel) { const e = D().querySelector(sel); if (e && !e.disabled) { e.click(); return true; } return false; }
+async function stepForward() {
+  const p = STAGES[stageIx()];
+  if (p === 'young') clickIn('#pg-next') || clickIn('.p1-opt.rec') || clickIn('.p1-opt');
+  else if (p === 'change') { if (!clickIn('#pg-next')) { (D().querySelector('.p4-opt:has(.rib)') || D().querySelector('.p4-opt'))?.click(); } }
+  else clickIn('#pg-next');
+  await sleep(140);
+}
+let syncTok = 0;
+async function syncApp(n) {
+  const tok = ++syncTok; await appReady; const badge = $('#sync');
+  try {
+    if (stageIx() > n) { W().go(STAGES[n]); return; }
+    if (stageIx() === n) return;
+    badge.classList.add('on');
+    for (let g = 0; g < 16 && stageIx() < n && tok === syncTok; g++) await stepForward();
+  } catch (e) { console.warn('sync', e); } finally { if (tok === syncTok) badge.classList.remove('on'); }
+}
+async function restartApp(first) {
+  await appReady; const sel = $('#b-prof').value;
+  W().restartAll(); await sleep(60);
+  if (sel !== 'random') clickIn(`.demo-sel .chip[data-s="${sel}"]`);
+  if (!first && SLIDES[cur].demo != null) syncApp(SLIDES[cur].demo);
+}
+/* place the app in whichever region the slide leaves free; the app always sees a viewport it was designed for */
+function layoutApp() {
+  const full = document.body.classList.contains('full');
+  const r = full ? { x: 40, y: 30, w: 1840, h: 960 } : { x: 570, y: 40, w: 1310, h: 950 };
+  let s = r.w / 1440, w = 1440, h = r.h / s; if (h < 880) { s = r.h / 880; w = r.w / s; h = 880; }
+  Object.assign(wrap.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  Object.assign(frame.style, { width: w + 'px', height: h + 'px', transform: `scale(${s})` });
+}
+
+/* ---------- navigation ---------- */
+let cur = 0, step = 0;
+function show(i, st) {
+  i = Math.max(0, Math.min(SLIDES.length - 1, i)); const S = SLIDES[i]; st = st || 0;
+  cur = i; step = st; SLIDES.forEach(s => s.el.classList.toggle('on', s === S));
+  stage.dataset.demo = S.demo != null ? '1' : '0'; stage.dataset.step = st;
+  if (S.demo == null) document.body.classList.remove('full');
+  $('#b-full').classList.toggle('on', document.body.classList.contains('full'));
+  $('#b-full').style.display = S.demo != null ? '' : 'none'; $('#b-restart').style.display = S.demo != null ? '' : 'none'; $('#b-prof').style.display = S.demo != null ? '' : 'none';
+  $$('#dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+  $('#cnt').textContent = (i + 1) + ' / ' + SLIDES.length;
+  layoutApp(); drawNotes(); if (S.demo != null) syncApp(S.demo);
+  if (i > 0 && !timer.running && timer.t === 0) startTimer();
+  updatePresenter();
+}
+const next = () => { const S = SLIDES[cur]; if (step < S.steps - 1) show(cur, step + 1); else if (cur < SLIDES.length - 1) show(cur + 1); };
+const prev = () => { if (step > 0) show(cur, step - 1); else if (cur > 0) show(cur - 1, SLIDES[cur - 1].steps - 1); };
+function drawNotes() { const S = SLIDES[cur], n = S.notes; $('#notes').innerHTML = `<span class="tm">${mmss(S.t0)} – ${mmss(S.t1)} · about ${S.t1 - S.t0}s</span><div>${n.say}</div><div class="do"><b>Do:</b> ${n.doo}</div>`; }
+
+/* ---------- timer ---------- */
+const timer = { t: 0, running: false, h: null };
+function startTimer() { if (timer.running) return; timer.running = true; timer.h = setInterval(() => { timer.t++; drawTimer(); }, 1000); drawTimer(); }
+function pauseTimer() { timer.running = false; clearInterval(timer.h); }
+function drawTimer() {
+  const e = $('#timer'), S = SLIDES[cur], over = timer.t - S.t1;
+  e.textContent = mmss(timer.t) + ' / 7:00'; e.classList.toggle('warn', over > 10 && over <= 40); e.classList.toggle('over', over > 40 || timer.t > 420);
+  e.title = `Slide target: ${mmss(S.t0)} – ${mmss(S.t1)}. ${over > 5 ? 'Behind by ' + over + 's' : timer.t < S.t0 - 5 ? 'Ahead by ' + (S.t0 - timer.t) + 's' : 'On pace'}`; updatePresenter();
+}
+$('#timer').onclick = () => timer.running ? pauseTimer() : startTimer();
+
+/* ---------- keys and buttons ---------- */
+function toggleFull() { if (SLIDES[cur].demo == null) return; document.body.classList.toggle('full'); $('#b-full').classList.toggle('on', document.body.classList.contains('full')); layoutApp(); }
+function onKey(e, fromApp) {
+  if ($('#help').classList.contains('on')) { $('#help').classList.remove('on'); e.preventDefault(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !fromApp)) { e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prev(); }
+  else if (k === 'n' || k === 'N') $('#notes').classList.toggle('on'), $('#b-notes').classList.toggle('on');
+  else if (k === 'f' || k === 'F') toggleFull();
+  else if (k === 'r' || k === 'R') restartApp();
+  else if (k === 'h' || k === 'H') document.body.classList.toggle('bar-off');
+  else if (k === 't' || k === 'T') timer.running ? pauseTimer() : startTimer();
+  else if (k === 'p' || k === 'P') openPresenter();
+  else if (k === '?') $('#help').classList.add('on');
+  else if (k === 'Home') show(0); else if (k === 'End') show(SLIDES.length - 1);
+}
+addEventListener('keydown', e => onKey(e, false));
+$('#b-prev').onclick = prev; $('#b-next').onclick = next; $('#b-full').onclick = toggleFull; $('#b-restart').onclick = () => restartApp();
+$('#b-notes').onclick = () => { $('#notes').classList.toggle('on'); $('#b-notes').classList.toggle('on'); }; $('#b-pres').onclick = openPresenter; $('#b-help').onclick = () => $('#help').classList.add('on');
+$('#b-prof').onchange = () => restartApp();
+['b-prev', 'b-next', 'b-full', 'b-restart', 'b-notes', 'b-pres', 'b-help'].forEach(id => $('#' + id).addEventListener('click', () => window.focus()));
+
+/* ---------- presenter window: notes, next slide and the clock on a second screen ---------- */
+let pw = null;
+const PRES_HTML = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Presenter</title><style>body{margin:0;font:20px/1.45 'DM Sans',system-ui,sans-serif;background:#1A1033;color:#fff;display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+header{display:flex;gap:16px;align-items:center;padding:14px 22px;background:#2A1F4D}#t{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums}#t.w{color:#FFD23F}#t.o{color:#FF5CA8}#c{font-weight:700;opacity:.85}.sp{flex:1}
+main{padding:20px 26px;overflow:auto}.tm{display:inline-block;background:#6C4DFF;border-radius:99px;padding:3px 14px;font-weight:700;font-size:16px;margin-bottom:10px}#say{font-size:26px}#say b{color:#FFD23F}#do{margin-top:18px;background:#2A1F4D;border-left:6px solid #FF5CA8;padding:10px 16px;font-size:21px}
+footer{display:flex;gap:12px;align-items:center;padding:14px 22px;background:#2A1F4D}button{font:inherit;font-weight:700;color:#fff;background:#6C4DFF;border:0;border-radius:10px;padding:8px 22px;cursor:pointer}#nx{opacity:.8}</style></head><body>
+<header><span id="t">0:00</span><span id="c"></span><span class="sp"></span><span id="pace"></span></header><main><div class="tm" id="tm"></div><div id="say"></div><div id="do"></div></main>
+<footer><button onclick="opener.__deck.prev()">◀ Back</button><button onclick="opener.__deck.next()">Next ▶</button><span class="sp"></span><span id="nx"></span></footer>
+<script>addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();opener.__deck.next()}else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();opener.__deck.prev()}})<\/script></body></html>`;
+window.__deck = { next, prev };
+function openPresenter() {
+  if (pw && !pw.closed) { pw.focus(); return; }
+  pw = window.open('', 'lifeopt-presenter', 'width=1000,height=760');
+  if (!pw) { alert('The browser blocked the presenter window. Allow pop-ups for this page, or use the Notes drawer (N).'); return; }
+  pw.document.open(); pw.document.write(PRES_HTML); pw.document.close(); setTimeout(updatePresenter, 80);
+}
+function updatePresenter() {
+  if (!pw || pw.closed) return; const d = pw.document, S = SLIDES[cur], N = SLIDES[cur + 1], g = id => d.getElementById(id); if (!g('t')) return;
+  const over = timer.t - S.t1; g('t').textContent = mmss(timer.t) + ' / 7:00'; g('t').className = timer.t > 420 || over > 40 ? 'o' : over > 10 ? 'w' : '';
+  g('c').textContent = `Slide ${cur + 1} of ${SLIDES.length}` + (S.steps > 1 ? ` · step ${step + 1}/${S.steps}` : ''); g('pace').textContent = over > 5 ? `Behind by ${over}s` : timer.t < S.t0 - 5 ? `Ahead by ${S.t0 - timer.t}s` : 'On pace';
+  g('tm').textContent = `${mmss(S.t0)} – ${mmss(S.t1)} · about ${S.t1 - S.t0}s`; g('say').innerHTML = S.notes.say; g('do').innerHTML = '<b>Do:</b> ' + S.notes.doo;
+  g('nx').textContent = N ? 'Next: ' + (N.h || N.id) : 'Last slide';
+}
+
+/* ---------- go ---------- */
+loadApp(); show(0); restartApp(true);
+</script></body></html>

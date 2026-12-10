@@ -1,0 +1,8 @@
+# Personal: kept on this computer only (name, student ID, talk scripts)
+*.pdf
+
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.claude/
